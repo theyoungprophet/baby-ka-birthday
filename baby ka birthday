@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Surprise for You!</title>
+    <style>
+        /* --- General Body and Page Layout Styles --- */
+        body {
+            background: linear-gradient(to bottom, #fdebf2, #f5d1e6);
+            font-family: 'Georgia', serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: opacity 0.5s ease;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+
+        /* --- Page 1 (Envelope) Styles --- */
+        #page1 {
+            background: linear-gradient(to bottom, #fdebf2, #f5d1e6);
+        }
+        .hello-kitty-graphic {
+            width: 150px;
+            height: 150px;
+            background-image: url('hello-kitty-image.png'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            margin-bottom: 20px;
+        }
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .envelope-flap {
+            width: 100%;
+            height: 100%;
+            background-color: #e44280;
+            clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: translateY(-50%);
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+        .envelope-seal {
+            width: 40px;
+            height: 40px;
+            background-image: linear-gradient(to right, #ff7e5f, #feb47b);
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            font-size: 20px;
+        }
+        .open-button {
+            width: 250px;
+            padding: 15px 30px;
+            background-image: linear-gradient(to right, #ffc0cb, #ffb6c1);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            color: #d81b60;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.1);
+            margin-top: 50px;
+            position: relative;
+            z-index: 3;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .open-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15), inset 0 -4px 0 rgba(0, 0, 0, 0.1);
+        }
+        .open-button span {
+            letter-spacing: 1px;
+        }
+        
+        /* --- Page 2 (Letter) Styles --- */
+        .letter-card {
+            width: 90%;
+            max-width: 600px;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        .header-block {
+            background-image: linear-gradient(to right, #e44280, #8a2be2);
+            border-radius: 15px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .header-block h2 {
+            font-size: 1.5em;
+            margin: 0;
+            flex-grow: 1;
+            text-align: center;
+        }
+        .header-block h2 b {
+            font-weight: bold;
+        }
+        .header-block .close-btn {
+            background-color: #fff;
+            color: #888;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.2s;
+        }
+        .header-block .close-btn:hover {
+            background-color: #f1f1f1;
+        }
+        .message-body {
+            padding: 10px 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #444;
+            position: relative;
+        }
+        .message-body .quote-icon {
+            font-size: 3em;
+            color: #e44280;
+            position: absolute;
+            left: -10px;
+            top: -10px;
+            opacity: 0.3;
+        }
+        .closing-section {
+            margin-top: 20px;
+            text-align: right;
+            padding: 0 20px;
+        }
+        .closing-section .signature {
+            font-size: 1.2em;
+            font-weight: bold;
+            background: linear-gradient(to right, #8a2be2, #e44280);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+        .closing-section .name {
+            font-style: italic;
+            color: #e44280;
+        }
+        .closing-section .icons {
+            margin-top: 10px;
+            font-size: 1.5em;
+        }
+        .closing-section .icons span {
+            margin: 0 5px;
+        }
+
+        /* --- Page 3 (Main Content) Styles --- */
+        #page3 {
+            background: linear-gradient(to bottom, #fdebf2, #f5d1e6);
+            padding: 20px;
+        }
+        .content-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            height: 100vh;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+        .card .title-block {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+        .card .title-block h2 {
+            margin: 0;
+            background: linear-gradient(to right, #e44280, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card .subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .card .photo-container {
+            display: flex;
+            overflow-x: scroll;
+            gap: 15px;
+            padding: 10px 0;
+        }
+        .card .photo-container img {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .card .music-player {
+            text-align: center;
+        }
+        
+        /* --- The Game Card & Modal Styles --- */
+        .game-card {
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            min-height: 400px;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #d81b60;
+        }
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background-color: #fce4ec;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .heart {
+            position: absolute;
+            font-size: 2.5em;
+            cursor: pointer;
+            user-select: none;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            from { transform: translateY(-50px); }
+            to { transform: translateY(350px); }
+        }
+        .game-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+            z-index: 10;
+        }
+        .game-modal h3 {
+            font-size: 1.8em;
+            color: #d81b60;
+            margin-top: 0;
+        }
+        .game-modal p {
+            color: #666;
+            line-height: 1.5;
+        }
+        .game-modal .message-box {
+            background-color: #fce4ec;
+            border: 2px dashed #d81b60;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .start-button {
+            background-image: linear-gradient(to right, #e44280, #8a2be2);
+            color: #fff;
+            font-weight: bold;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background-color: transparent;
+            border: none;
+            font-size: 1.5em;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        /* --- Media Queries for smaller screens --- */
+        @media (max-width: 600px) {
+            .envelope { width: 250px; height: 170px; }
+            .open-button { width: 220px; }
+            .letter-card, .card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="page1" class="page active">
+        <div class="hello-kitty-graphic"></div>
+        <div class="envelope">
+            <div class="envelope-flap"></div>
+            <div class="envelope-seal">❤️</div>
+        </div>
+        <button class="open-button" onclick="showPage(2)">
+            <span>✨ Click to open ✨</span>
+        </button>
+    </div>
+
+    <div id="page2" class="page">
+        <div class="letter-card">
+            <div class="header-block">
+                <h2><span style="color:#e44280; font-weight: bold;">Dear</span> <span style="color:#8a2be2; font-weight: bold;">my lil babyyyyyyy</span></h2>
+                <div class="close-btn" onclick="showPage(3)">X</div>
+            </div>
+            <div class="message-body">
+                <span class="quote-icon">“</span>
+                <p>I want to offer my sincerest apologies for my bad behaviour…
+                <br><br>
+                Anyways, here is a gift for you</p>
+            </div>
+            <div class="closing-section">
+                <p class="signature">With all my love,</p>
+                <p class="name">Yours sincerely, Madam Ji</p>
+                <div class="icons">
+                    <span>💖</span> <span>✨</span> <span>💜</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="page3" class="page">
+        <div class="content-container">
+            <div class="card" onclick="showPage(2)">
+                <h2 style="text-align: center;">Read My Letter</h2>
+                <p style="text-align: center;">Click to see your special letter</p>
+            </div>
+            
+            <div class="card">
+                <h2>Some Special Moments</h2>
+                <p class="subtitle">Swipe to see more ✨</p>
+                <div class="photo-container">
+                    <img src="photo1.jpg" alt="Our sweet moment together">
+                    <img src="photo2.jpg" alt="Another moment">
+                    <img src="photo3.gif" alt="Fun times">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="title-block">
+                    <h2>Playlist For You</h2>
+                </div>
+                <p class="subtitle">Songs dedicated to u</p>
+                <div class="music-player">
+                    <iframe style="border-radius:12px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcK6xK0n1c" width="100%" height="152" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="card game-card">
+                <h2>Play a Game!</h2>
+                <p class="subtitle">Catch some hearts to unlock a special message</p>
+                <div class="game-area-container">
+                    <div id="game-start-screen">
+                        <h3>Catch Hearts & Hello Kitty!</h3>
+                        <p>Catch *22 hearts* before time runs out! Look out for Hello Kitty for special bonuses!</p>
+                        <button class="start-button" onclick="startGame()">Start Game</button>
+                    </div>
+
+                    <div id="game-playing-screen" style="display: none;">
+                        <div class="game-header">
+                            <div>Score: <span id="score-display">0/22</span></div>
+                            <div>Time: <span id="time-display">27s</span></div>
+                        </div>
+                        <div class="game-area" id="game-area"></div>
+                    </div>
+
+                    <div id="game-complete-modal" class="game-modal" style="display: none;">
+                        <button class="close-modal" onclick="showPage(3)">X</button>
+                        <h3>Game Complete!</h3>
+                        <p>You did it! You caught *22 hearts*!</p>
+                        <div class="message-box">
+                            "Thank you for playing! I hope this little game shows how much I care. My heart is yours to catch, always. I promise to do better every day."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Page Navigation Functions ---
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const page3 = document.getElementById('page3');
+
+        function showPage(pageNumber) {
+            const pages = [page1, page2, page3];
+            pages.forEach(page => page.style.display = 'none');
+            document.getElementById('page' + pageNumber).style.display = 'flex';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage(1);
+        });
+
+        // --- Game Logic ---
+        let score = 0;
+        let timeLeft = 27;
+        let timerId;
+        let heartInterval;
+        const heartGoal = 22;
+        const gameArea = document.getElementById('game-area');
+        const scoreDisplay = document.getElementById('score-display');
+        const timeDisplay = document.getElementById('time-display');
+        const startScreen = document.getElementById('game-start-screen');
+        const playingScreen = document.getElementById('game-playing-screen');
+        const completeModal = document.getElementById('game-complete-modal');
+        
+        function startGame() {
+            score = 0;
+            timeLeft = 27;
+            scoreDisplay.innerText = 0/${heartGoal};
+            timeDisplay.innerText = ${timeLeft}s;
+            startScreen.style.display = 'none';
+            playingScreen.style.display = 'block';
+            completeModal.style.display = 'none';
+            gameArea.innerHTML = ''; // Clear any old hearts
+
+            timerId = setInterval(countdown, 1000);
+            heartInterval = setInterval(spawnHearts, 1000);
+        }
+
+        function countdown() {
+            timeLeft--;
+            timeDisplay.innerText = ${timeLeft}s;
+            if (timeLeft <= 0 || score >= heartGoal) {
+                endGame();
+            }
+        }
+        
+        function spawnHearts() {
+            const heart = document.createElement('span');
+            heart.classList.add('heart');
+            heart.innerText = '💖'; // Heart emoji
+            
+            const randomX = Math.floor(Math.random() * (gameArea.offsetWidth - 30));
+            heart.style.left = ${randomX}px;
+            
+            heart.style.animationDuration = ${Math.random() * 2 + 2}s; // Random speed
+
+            heart.addEventListener('click', () => {
+                score++;
+                scoreDisplay.innerText = ${score}/${heartGoal};
+                heart.remove();
+                if (score >= heartGoal) {
+                    endGame();
+                }
+            });
+            gameArea.appendChild(heart);
+
+            // Remove heart if it falls off screen
+            setTimeout(() => {
+                if (gameArea.contains(heart)) {
+                    heart.remove();
+                }
+            }, parseFloat(heart.style.animationDuration) * 1000);
+        }
+
+        function endGame() {
+            clearInterval(timerId);
+            clearInterval(heartInterval);
+            playingScreen.style.display = 'none';
+            completeModal.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+
